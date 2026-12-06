@@ -1,0 +1,20 @@
+# Cấu hình Render Blueprint cho AHIHI CS: MỘT dịch vụ web vừa phục vụ trang game vừa chạy server WebSocket.
+# Dùng: Render Dashboard > New + > Blueprint > chọn repo GitHub > Apply.
+# Người chơi chỉ cần mở https://<tên-dịch-vụ>.onrender.com bằng trình duyệt; client tự nối WebSocket (wss) về cùng địa chỉ.
+services:
+  - type: web
+    name: ahihi-cs
+    runtime: node
+    plan: free            # đổi sang starter (7 USD/tháng) để không bị ngủ sau 15 phút không dùng và có CPU mạnh hơn
+    region: singapore     # gần Việt Nam nhất
+    buildCommand: npm install --no-audit --no-fund && node client/build.js --min
+    startCommand: node server/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+      - key: HACHIHI_TICK_MS      # 33 = 30 lần/giây, hợp với Internet và gói free; giảm xuống 16 nếu dùng gói mạnh hơn
+        value: 33
