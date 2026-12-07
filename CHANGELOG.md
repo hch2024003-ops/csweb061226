@@ -16,6 +16,21 @@
 
 # CHANGELOG — AHIHI CS (Map Pack Architecture)
 
+## [Hoàn thiện cho trình duyệt]
+- **FOV**: thanh chỉnh 60–100° trong menu (lưu theo trình duyệt, áp dụng ngay); tâm ngắm tính theo FOV hiện tại. `scope.js`: `BASE_FOV` là liên kết sống + `setBaseFov`.
+- **Cổng WebGL2** (`client/src/ui/webglGate.js`): không có WebGL2 thì hiện hướng dẫn sửa bằng tiếng Việt (cập nhật trình duyệt, bật tăng tốc phần cứng, driver) thay vì màn hình trắng; nhận diện bộ vẽ phần mềm.
+- **Màn hình chờ** khi tải bundle (hiện ngay từ HTML, tự gỡ khi game sẵn sàng) + `<noscript>`; `manifest.webmanifest` (toàn màn hình, màu giao diện).
+- **Server công khai**: giới hạn kết nối theo IP (mặc định 24 đồng thời, 30 lần nối mới / 10 giây; LAN/localhost không giới hạn; đổi bằng `HACHIHI_MAX_PER_IP`); phía sau proxy Render dùng IP do proxy thêm vào.
+- Test mới: `client/test/fov.mjs`, `client/test/webglgate.mjs`, `server/test/iplimit.js`.
+
+
+## [Cảm giác di chuyển + chuẩn bị thương mại]
+- Mới `client/src/game/cameraFeel.js` (+ `client/test/camerafeel.mjs`, 13 kiểm tra): nhún đầu theo bước, nghiêng khi đi ngang, hụt khi tiếp đất, ngẩng khi nhảy, giãn FOV khi chạy; chỉ hình ảnh. `world.setCamera` nhận thêm tham số `roll`. Giảm/tắt bằng `localStorage hachihi.camfeel` (0..1).
+- Cờ `HACHIHI_COMMERCIAL=1` (`npm run build:commercial`, `npm run start:commercial`): loại các bản đồ trong `tools/commercial-blocklist.json` khỏi bundle client, danh sách phòng server và đường dẫn tĩnh.
+- Mới `tools/license-audit.mjs` (`npm run license:audit`), `docs/ASSETS-LICENSE-AUDIT.md` (tự sinh), `docs/COMMERCIAL-READINESS.md`.
+- Chưa chạy được game trong trình duyệt ở môi trường tạo bản này; các thay đổi hình ảnh cần bạn xem và phản hồi.
+
+
 ## [Sẵn sàng GitHub + Render: chơi bằng trình duyệt]
 - Server: nén gzip/brotli (gói `compression`, tuỳ chọn), cache tài nguyên lớn 1 giờ còn JSON bản đồ và bundle luôn kiểm tra lại (ETag), tắt `x-powered-by`, `trust proxy`, header `nosniff` và `Referrer-Policy`.
 - `render.yaml` viết lại cho một dịch vụ web (trang game + WebSocket cùng cổng), thêm `NODE_ENV`, `HACHIHI_TICK_MS`.

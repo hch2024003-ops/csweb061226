@@ -44,6 +44,9 @@ git push -u origin main
 - **Ổ đĩa tạm**: hồ sơ người chơi lưu ở `server/data` sẽ mất sau mỗi lần deploy/khởi động lại. Muốn lưu lâu dài cần gói trả phí kèm Disk hoặc cơ sở dữ liệu ngoài.
 - **750 giờ chạy miễn phí mỗi tháng** cho mỗi tài khoản (xem trang giá của Render để biết điều kiện hiện hành).
 
+## 5b. Chống lạm dụng khi công khai
+Mỗi IP mặc định tối đa 24 kết nối đồng thời và 30 lần nối mới trong 10 giây (LAN/localhost không giới hạn). Quán net hay ký túc xá dùng chung một IP công cộng đông người thì tăng bằng biến môi trường `HACHIHI_MAX_PER_IP` (ví dụ `60`). Server tự tính IP thật từ proxy của Render (`x-forwarded-for`, phần tử cuối).
+
 ## 6. Cập nhật phiên bản
 Sửa mã, `git push`. Render tự build và triển khai lại (`autoDeploy: true`). Người chơi đang ở trong trận sẽ bị ngắt kết nối khi triển khai lại.
 
