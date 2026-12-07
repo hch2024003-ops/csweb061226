@@ -1,0 +1,9 @@
+{
+ "maps": [
+  "mansion"
+ ],
+ "reason": {
+  "mansion": "Tái dựng bản đồ cs_mansion của Valve (tác phẩm phái sinh) - không được bán khi chưa thay bằng thiết kế gốc."
+ },
+ "howTo": "Đặt HACHIHI_COMMERCIAL=1 khi build và chạy server để loại các mục này khỏi bản bán."
+}

@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/economy.js && node test/maps.js && node test/bots.js && node test/scope.js && node test/smoke.js && node test/combat.js && node test/mansion-doors.js && node test/room-lights.js && node test/auto-knife.js && node test/remote-airborne.js && node test/phase2.js"
+    "test": "node test/economy.js && node test/maps.js && node test/bots.js && node test/scope.js && node test/smoke.js && node test/combat.js && node test/mansion-doors.js && node test/room-lights.js && node test/auto-knife.js && node test/remote-airborne.js && node test/phase2.js && node test/iplimit.js"
   },
   "engines": {
     "node": ">=18"

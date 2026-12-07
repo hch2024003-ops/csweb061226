@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('fs');
+const { IpLimiter, clientIp } = require('./src/network/ipLimit');
 const http = require('http');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -88,8 +89,14 @@ function start(port = C.PORT, opts = {}) {
   } else {
     const clientRoot = path.resolve(__dirname, '..', 'client');
     ensureClientBundle(clientRoot);
+    if (process.env.HACHIHI_COMMERCIAL === '1') {
+      let blocked = [];
+      try { blocked = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'commercial-blocklist.json'), 'utf8')).maps || []; } catch { /* không có danh sách */ }
+      app.use('/assets/maps', (req, res, next) => (blocked.some((id) => req.path === `/${id}.json`) ? res.status(404).end() : next()));
+    }
     app.use('/dist', express.static(path.join(clientRoot, 'dist'), { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
     app.use('/assets', express.static(path.join(clientRoot, 'assets'), { setHeaders: assetHeaders }));
+    app.get('/manifest.webmanifest', (_req, res) => { res.type('application/manifest+json'); res.sendFile(path.join(clientRoot, 'manifest.webmanifest')); });
     app.get('/style.css', (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(clientRoot, 'style.css')); });
     app.get('/', (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(clientRoot, 'index.html')); });
   }
@@ -98,11 +105,26 @@ function start(port = C.PORT, opts = {}) {
 
   const wss = new WebSocketServer({ server, maxPayload: 4096, perMessageDeflate: false });
 
-  wss.on('connection', (ws) => {
+  // Giới hạn theo IP (chống một máy chiếm hết chỗ); phía sau proxy Render lấy IP do proxy thêm vào.
+  const trustProxy = !!process.env.RENDER || process.env.HACHIHI_TRUST_PROXY === '1';
+  const limiter = new IpLimiter({
+    maxConcurrent: Number(process.env.HACHIHI_MAX_PER_IP) > 0 ? Number(process.env.HACHIHI_MAX_PER_IP) : 24,
+  });
+  const sweepTimer = setInterval(() => limiter.sweep(), 60000);
+  sweepTimer.unref();
+
+  wss.on('connection', (ws, req) => {
     if (wss.clients.size > C.MAX_CONNECTIONS) {
       ws.close(1013, 'full');
       return;
     }
+    const ip = clientIp(req, trustProxy);
+    const gate = limiter.tryAcquire(ip);
+    if (!gate.ok) {
+      ws.close(1013, 'too-many-connections');
+      return;
+    }
+    ws.once('close', () => limiter.release(ip));
     ws.isAlive = true;
     ws.on('pong', () => { ws.isAlive = true; });
     handleConnection(ws, manager);

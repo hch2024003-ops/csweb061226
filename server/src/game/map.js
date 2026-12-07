@@ -156,22 +156,29 @@ function embeddedMaps() {
   return (typeof globalThis !== 'undefined' && globalThis.__HACHIHI_EMBEDDED_MAPS__) || null;
 }
 
+// Bản bán thương mại (HACHIHI_COMMERCIAL=1): loại các bản đồ trong tools/commercial-blocklist.json (có nguy cơ bản quyền).
+const COMMERCIAL = process.env.HACHIHI_COMMERCIAL === '1';
+const BLOCKED = (() => {
+  if (!COMMERCIAL) return new Set();
+  try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'tools', 'commercial-blocklist.json'), 'utf8')).maps || []); } catch { return new Set(); }
+})();
+
 function listMapIds() {
   const emb = embeddedMaps();
   const ids = emb
     ? Object.keys(emb)
     : fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-  return ids.sort((a, b) => (a === 'pho_cong_nghe' ? -1 : b === 'pho_cong_nghe' ? 1 : a.localeCompare(b)));
+  return ids.filter((id) => !BLOCKED.has(id)).sort((a, b) => (a === 'pho_cong_nghe' ? -1 : b === 'pho_cong_nghe' ? 1 : a.localeCompare(b)));
 }
 
 function getMap(id) {
   const emb = embeddedMaps();
   if (emb) {
-    const key = typeof id === 'string' && /^[a-z0-9_-]+$/.test(id) && emb[id] ? id : DEFAULT_ID;
+    const key = typeof id === 'string' && /^[a-z0-9_-]+$/.test(id) && emb[id] && !BLOCKED.has(id) ? id : DEFAULT_ID;
     if (!cache.has(key)) cache.set(key, new GameMap(emb[key]));
     return cache.get(key);
   }
-  const key = typeof id === 'string' && /^[a-z0-9_-]+$/.test(id) && fs.existsSync(path.join(dir, id + '.json')) ? id : DEFAULT_ID;
+  const key = typeof id === 'string' && /^[a-z0-9_-]+$/.test(id) && fs.existsSync(path.join(dir, id + '.json')) && !BLOCKED.has(id) ? id : DEFAULT_ID;
   if (!cache.has(key)) cache.set(key, new GameMap(JSON.parse(fs.readFileSync(path.join(dir, key + '.json'), 'utf8'))));
   return cache.get(key);
 }
